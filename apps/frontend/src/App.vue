@@ -1,12 +1,12 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <nav class="bg-white shadow-sm">
+    <nav v-if="isAuthenticated" class="bg-white shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
           <div class="flex items-center">
             <h1 class="text-2xl font-bold text-gray-900">🎬 Movie Picker</h1>
           </div>
-          <div class="flex space-x-4">
+          <div class="flex items-center space-x-4">
             <router-link to="/" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
               Home
             </router-link>
@@ -16,6 +16,9 @@
             <router-link to="/picker" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
               Picker
             </router-link>
+            <button @click="logout" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+              Logout
+            </button>
           </div>
         </div>
       </div>
@@ -27,4 +30,17 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { authService } from './services/auth'
+
+const router = useRouter()
+const route = useRoute()
+
+const isAuthenticated = computed(() => authService.isAuthenticated() && route.path !== '/login')
+
+const logout = () => {
+  authService.clearCredentials()
+  router.push('/login')
+}
 </script>
