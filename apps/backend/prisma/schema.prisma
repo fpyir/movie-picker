@@ -34,9 +34,73 @@ model Room {
   creatorId     Int
   participantId Int?
   status        String   @default("waiting")
+  gameMode      String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  creator       User     @relation("RoomCreator", fields: [creatorId], references: [id])
-  participant   User?    @relation("RoomParticipant", fields: [participantId], references: [id])
+  creator       User        @relation("RoomCreator", fields: [creatorId], references: [id])
+  participant   User?       @relation("RoomParticipant", fields: [participantId], references: [id])
+  gameSessions  GameSession[]
+}
+
+model GameSession {
+  id              Int      @id @default(autoincrement())
+  roomId          Int
+  status          String   @default("composing")
+  currentMovieId  Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  room            Room          @relation(fields: [roomId], references: [id])
+  playerLists     PlayerMovieList[]
+  sessionMovies   SessionMovie[]
+  playerStates    PlayerState[]
+}
+
+model PlayerMovieList {
+  id              Int      @id @default(autoincrement())
+  gameSessionId   Int
+  userId          Int
+  isReady         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  gameSession     GameSession @relation(fields: [gameSessionId], references: [id])
+  movies          MovieEntry[]
+
+  @@unique([gameSessionId, userId])
+}
+
+model MovieEntry {
+  id              Int      @id @default(autoincrement())
+  playerListId    Int
+  title           String
+  year            Int?
+  createdAt       DateTime @default(now())
+
+  playerList      PlayerMovieList @relation(fields: [playerListId], references: [id])
+}
+
+model SessionMovie {
+  id              Int      @id @default(autoincrement())
+  gameSessionId   Int
+  title           String
+  year            Int?
+  revealed        Boolean  @default(false)
+  position        Int
+
+  gameSession     GameSession @relation(fields: [gameSessionId], references: [id])
+}
+
+model PlayerState {
+  id              Int      @id @default(autoincrement())
+  gameSessionId   Int
+  userId          Int
+  clickedNext     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  gameSession     GameSession @relation(fields: [gameSessionId], references: [id])
+
+  @@unique([gameSessionId, userId])
 }

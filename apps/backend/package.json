@@ -7,17 +7,21 @@
     "dev": "node --watch src/index.js",
     "build": "echo 'Backend build complete'",
     "lint": "eslint .",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
     "@prisma/client": "^5.13.0",
     "cors": "^2.8.5",
-    "express": "^4.19.0",
-    "ws": "^8.18.3"
+    "express": "^4.19.0"
   },
   "devDependencies": {
+    "@vitest/ui": "^3.2.4",
     "eslint": "^8.57.0",
-    "prisma": "^5.13.0"
+    "prisma": "^5.13.0",
+    "vitest": "^3.2.4",
+    "ws": "^8.18.3"
   }
 }
