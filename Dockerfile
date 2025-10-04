@@ -4,9 +4,13 @@ WORKDIR /app
 
 COPY package*.json ./
 COPY turbo.json ./
-COPY apps/frontend/package*.json ./apps/frontend/
-COPY apps/backend/package*.json ./apps/backend/
 
+WORKDIR /app/apps/frontend
+COPY apps/frontend/package*.json ./
+WORKDIR /app/apps/backend
+COPY apps/backend/package*.json ./
+
+WORKDIR /app
 RUN npm install
 
 COPY apps/frontend ./apps/frontend
@@ -20,11 +24,10 @@ WORKDIR /app
 
 RUN apk add --no-cache sqlite
 
-COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/apps/backend/package*.json ./apps/backend/
 
 WORKDIR /app/apps/backend
-RUN npm install --production
+RUN npm install --production --ignore-scripts
 
 COPY --from=builder /app/apps/backend/src ./src
 COPY --from=builder /app/apps/backend/prisma ./prisma
