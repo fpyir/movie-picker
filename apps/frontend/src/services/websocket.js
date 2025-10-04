@@ -107,6 +107,22 @@ class WebSocketService {
   startRoom(roomCode) {
     this.send('start_room', { roomCode })
   }
+
+  selectGameMode(roomCode, gameMode) {
+    this.send('select_game_mode', { roomCode, gameMode })
+  }
+
+  addMovie(gameSessionId, title, year) {
+    this.send('add_movie', { gameSessionId, title, year })
+  }
+
+  playerReady(gameSessionId, roomCode) {
+    this.send('player_ready', { gameSessionId, roomCode })
+  }
+
+  clickNext(gameSessionId, roomCode) {
+    this.send('click_next', { gameSessionId, roomCode })
+  }
 }
 
 export const wsService = new WebSocketService()
