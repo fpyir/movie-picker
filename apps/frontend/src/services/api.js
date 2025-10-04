@@ -44,5 +44,20 @@ export const api = {
     }
 
     return response.json()
+  },
+
+  async createRoom() {
+    return this.authenticatedFetch('/rooms/create', { method: 'POST' })
+  },
+
+  async joinRoom(code) {
+    return this.authenticatedFetch('/rooms/join', {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    })
+  },
+
+  async getRoom(code) {
+    return this.authenticatedFetch(`/rooms/${code}`)
   }
 }

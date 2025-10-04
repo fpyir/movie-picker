@@ -3,6 +3,7 @@ import { authService } from '../services/auth'
 import Home from '../views/Home.vue'
 import Movies from '../views/Movies.vue'
 import Picker from '../views/Picker.vue'
+import Room from '../views/Room.vue'
 import Login from '../views/Login.vue'
 
 const routes = [
@@ -16,6 +17,12 @@ const routes = [
     path: '/',
     name: 'Home',
     component: Home,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/room',
+    name: 'Room',
+    component: Room,
     meta: { requiresAuth: true }
   },
   {

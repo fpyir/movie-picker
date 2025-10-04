@@ -10,6 +10,9 @@
             <router-link to="/" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
               Home
             </router-link>
+            <router-link to="/room" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+              Room
+            </router-link>
             <router-link to="/movies" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
               Movies
             </router-link>

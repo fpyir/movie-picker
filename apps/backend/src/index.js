@@ -1,11 +1,16 @@
 import express from 'express'
+import { createServer } from 'http'
 import cors from 'cors'
 import { PrismaClient } from '@prisma/client'
 import { authenticate } from './middleware/auth.js'
+import { setupWebSocket } from './websocket.js'
 
 const app = express()
+const server = createServer(app)
 const prisma = new PrismaClient()
 const PORT = process.env.PORT || 3001
+
+setupWebSocket(server)
 
 app.use(cors())
 app.use(express.json())
@@ -44,10 +49,108 @@ app.post('/api/register', async (req, res) => {
   }
 })
 
+app.post('/api/rooms/create', authenticate, async (req, res) => {
+  try {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase()
+
+    const room = await prisma.room.create({
+      data: {
+        code,
+        creatorId: req.user.id,
+        status: 'waiting'
+      },
+      include: {
+        creator: true
+      }
+    })
+
+    res.json({
+      room: {
+        code: room.code,
+        creator: room.creator.username,
+        status: room.status
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create room' })
+  }
+})
+
+app.post('/api/rooms/join', authenticate, async (req, res) => {
+  const { code } = req.body
+
+  if (!code) {
+    return res.status(400).json({ error: 'Room code is required' })
+  }
+
+  try {
+    const room = await prisma.room.findUnique({
+      where: { code },
+      include: { creator: true, participant: true }
+    })
+
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' })
+    }
+
+    if (room.participant) {
+      return res.status(400).json({ error: 'Room is full' })
+    }
+
+    if (room.creatorId === req.user.id) {
+      return res.status(400).json({ error: 'You are already the creator of this room' })
+    }
+
+    const updatedRoom = await prisma.room.update({
+      where: { code },
+      data: { participantId: req.user.id },
+      include: { creator: true, participant: true }
+    })
+
+    res.json({
+      room: {
+        code: updatedRoom.code,
+        creator: updatedRoom.creator.username,
+        participant: updatedRoom.participant.username,
+        status: updatedRoom.status
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to join room' })
+  }
+})
+
+app.get('/api/rooms/:code', authenticate, async (req, res) => {
+  const { code } = req.params
+
+  try {
+    const room = await prisma.room.findUnique({
+      where: { code },
+      include: { creator: true, participant: true }
+    })
+
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' })
+    }
+
+    res.json({
+      room: {
+        code: room.code,
+        creator: room.creator.username,
+        participant: room.participant?.username || null,
+        status: room.status
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get room' })
+  }
+})
+
 app.get('/api/health', authenticate, (req, res) => {
   res.json({ status: 'ok', user: req.user.username })
 })
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)
+  console.log(`WebSocket server running on ws://localhost:${PORT}/ws`)
 })
