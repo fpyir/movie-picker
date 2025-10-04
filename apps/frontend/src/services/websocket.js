@@ -15,7 +15,9 @@ class WebSocketService {
     }
 
     return new Promise((resolve, reject) => {
-      const wsUrl = 'ws://localhost:3001/ws'
+      const wsUrl = import.meta.env.PROD
+        ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
+        : 'ws://localhost:3001/ws'
       this.ws = new WebSocket(wsUrl)
 
       this.ws.onopen = () => {

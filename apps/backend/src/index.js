@@ -1,9 +1,14 @@
 import express from 'express'
 import { createServer } from 'http'
+import { fileURLToPath } from 'url'
+import { dirname, join } from 'path'
 import cors from 'cors'
 import { PrismaClient } from '@prisma/client'
 import { authenticate } from './middleware/auth.js'
 import { setupWebSocket } from './websocket.js'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
 const app = express()
 const server = createServer(app)
@@ -148,6 +153,13 @@ app.get('/api/rooms/:code', authenticate, async (req, res) => {
 
 app.get('/api/health', authenticate, (req, res) => {
   res.json({ status: 'ok', user: req.user.username })
+})
+
+const frontendDistPath = join(__dirname, '../../frontend/dist')
+app.use(express.static(frontendDistPath))
+
+app.get('*', (req, res) => {
+  res.sendFile(join(frontendDistPath, 'index.html'))
 })
 
 server.listen(PORT, () => {

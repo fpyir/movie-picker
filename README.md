@@ -52,6 +52,34 @@ npm run dev
 - `npm run build` - Build all apps
 - `npm run lint` - Lint all apps
 
+## Docker Deployment
+
+### Build and Run with Docker
+
+Build the Docker image:
+```bash
+docker build -t movie-picker .
+```
+
+Run the container:
+```bash
+docker run -p 3001:3001 -v movie-picker-db:/app/apps/backend/prisma movie-picker
+```
+
+Or use Docker Compose:
+```bash
+docker-compose up -d
+```
+
+The application will be available at http://localhost:3001
+
+### Docker Details
+
+- The Dockerfile uses a multi-stage build to optimize image size
+- Frontend is built and served as static files by the backend
+- Database is persisted using a Docker volume
+- Migrations run automatically on container startup
+
 ## Tech Stack
 
 ### Frontend
